@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Silent Night · Bloß niemanden aufwecken!</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="game.css">
+</head>
+<body>
+  <header>
+    <div class="brand"><canvas data-icon="hat"></canvas><h1>Silent Night</h1></div>
+    <div class="stats">
+      <div title="Uhrzeit – du hast bis Mitternacht Zeit"><canvas data-icon="clock"></canvas><span id="time">23:36</span></div>
+      <div title="Lärm – ab der Grenze des Raums wirst du entdeckt"><canvas data-icon="sound"></canvas>
+        <span class="wide">Lärm</span><div id="meter" aria-hidden="true"></div><span id="noise" aria-label="Lärm">0</span>
+      </div>
+      <div title="Kekse"><canvas data-icon="cookie"></canvas><span id="cookies">2</span></div>
+    </div>
+    <nav>
+      <button id="audio" aria-label="Ton einschalten" title="Ton einschalten"><canvas data-icon="mute"></canvas></button>
+      <button id="help" title="Spielanleitung" aria-label="Spielanleitung">?</button>
+      <button id="reset" title="Neustart (R)" aria-label="Neustart"><canvas data-icon="restart"></canvas></button>
+    </nav>
+  </header>
+  <main>
+    <canvas id="scene" role="img" aria-label="Verschneites Haus mit sechs Stationen vom Kamin bis zum Christbaum"></canvas>
+    <div id="result" hidden><div><h2></h2><p></p><button class="primary" id="again">Noch einmal</button></div></div>
+  </main>
+  <footer>
+    <div class="readout"><div class="location"><canvas data-icon="pin"></canvas><strong id="room">Kamin</strong></div>
+      <span id="message" role="status">Die Rentiere landen …</span>
+      <div id="next"></div>
+    </div>
+    <div class="controls">
+      <button data-move="SCHLEICHEN" class="primary"><canvas data-icon="boot"></canvas>Schleichen<kbd>1</kbd></button>
+      <button data-move="RENNEN"><canvas data-icon="run"></canvas>Rennen<kbd>2</kbd></button>
+      <button data-move="WARTEN"><canvas data-icon="hour"></canvas>Warten<kbd>3</kbd></button>
+      <button data-move="KEKS"><canvas data-icon="cookie"></canvas>Keks<kbd>4</kbd></button>
+      <button data-move="ABLEGEN"><canvas data-icon="gift"></canvas>Ablegen<kbd>5</kbd></button>
+      <button id="auto"><canvas data-icon="play"></canvas><span>Autopilot</span></button>
+    </div>
+  </footer>
+  <dialog id="rules">
+    <form method="dialog"><button aria-label="Schließen">×</button></form>
+    <h2>Bloß niemanden aufwecken!</h2>
+    <p>Bring das Geschenk zum Baum, leg es ab und schaff es bis Mitternacht zurück zum Kamin. Die Uhr läuft nur, wenn du ziehst.</p>
+    <p>Der goldene Pfeil zeigt Santa. Jeder Schritt führt zum nächsten Ziel. Erreichst du dort die Lärmgrenze, ist die ganze Familie wach.</p>
+    <div id="route"></div>
+    <h3>So soll Santa sich verhalten</h3>
+    <dl>
+      <dt>1 · Schleichen</dt><dd>Ein Schritt in 2 Minuten, +1 Lärm.</dd>
+      <dt>2 · Rennen</dt><dd>Ein Schritt in 1 Minute, +3 Lärm.</dd>
+      <dt>3 · Warten</dt><dd>1 Minute, −3 Lärm bis mindestens 0.</dd>
+      <dt>4 · Keks</dt><dd>Zu Katze oder Hund in 1 Minute. Lärm sinkt auf 0, ein Keks weniger.</dd>
+      <dt>5 · Ablegen</dt><dd>Am Baum in 1 Minute, +1 Lärm. Danach geht es zurück.</dd>
+    </dl>
+    <p>Der Autopilot spielt selbstständig, bis du ihn pausierst. Mit R startest du neu.</p>
+    <form method="dialog"><button class="primary">Los geht’s</button></form>
+  </dialog>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
