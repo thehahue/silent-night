@@ -117,16 +117,6 @@ function landscape() {
     box(x,244,6,3,snow);
     disc(x+2,271,4,'#cee8ff');
   }
-  // Schneemann
-  g.save();
-  g.translate(-34,269);
-  disc(0,-10,12,'#78a3d8');disc(-2,-12,11,snow);
-  disc(0,-27,9,ice);disc(-1,-28,8,snow);
-  box(-10,-21,18,4,'#b62747');box(-7,-20,4,10,'#ed3c47');
-  box(-11,-35,21,3,night);box(-7,-43,12,9,night);box(-7,-38,12,2,'#d33a43');
-  box(-4,-30,2,2,night);box(3,-30,2,2,night);box(1,-27,9,2,'#ef8032');
-  box(0,-14,2,2,night);box(0,-8,2,2,night);
-  g.restore();
   // Laterne am Zaun
   box(422,218,4,52,night);box(417,204,14,20,night);
   box(419,207,10,14,gold);box(421,207,6,14,'#fff5b4');
@@ -135,6 +125,89 @@ function landscape() {
   if(left < -112) {
     pine(left+12,294,179,true);
     pine(right-8,292,204,true);
+  }
+}
+
+// Zwischen den Tannen und vor dem Haus. Bei schmalem Bild bleibt Platz für die Arme.
+let snowStops, snowLeg=0, legStart=0, trick='wave';
+
+function snowman(t) {
+  const from=snowStops[snowLeg], to=snowStops[(snowLeg+1)%snowStops.length];
+  const hops=Math.ceil(Math.abs(to-from)/32);
+  const elapsed=t-legStart;
+  const hopTime=.56, travel=hops*hopTime;
+
+  // Kurze Bodenpause nach jedem Sprung, dann im Bogen weiter.
+  const step=elapsed>=travel?hops:elapsed/hopTime;
+  const phase=step%1;
+  const flight=Math.min(1,phase/.76);
+  const jump=4*flight*(1-flight);
+  const progress=(Math.floor(step)+flight)/hops;
+  const x=Math.round(from+(to-from)*progress);
+  const front=292+Math.min(bottom-300,66)*(.65-.35*Math.cos(x*.032));
+  const side=Math.min(1,Math.max(-x,x-390,0)/80);
+  const y=Math.round(front-(front-276)*side);
+  const action=Math.max(0,Math.min(1,(elapsed-travel-.15)/1.9));
+  g.save();
+  g.translate(x,y);
+  g.scale(to>from?1:-1,1);
+  drawSnowman(phase,jump,action);
+  g.restore();
+
+  if(elapsed>=travel+2.2){
+    snowLeg=(snowLeg+1)%snowStops.length;
+    legStart=t;
+    const choices=['wave','hat','ball'].filter(name=>name!==trick);
+    trick=choices[Math.floor(Math.random()*choices.length)];
+  }
+}
+
+function drawSnowman(phase,jump,action) {
+  const pose=Math.sin(Math.PI*action);
+  const wave=trick==='wave'?Math.min(1,pose*2):0;
+  const hat=trick==='hat'?pose:0;
+  const toss=trick==='ball'?pose:0;
+
+  const shadow=14-Math.round(5*jump);
+  box(-shadow,0,2*shadow,3,'#77a4d788');
+  if(phase>.76){
+    const puff=(phase-.76)/.24;
+    for(const dir of [-1,1]){
+      disc(dir*(9+8*puff),-2-4*Math.sin(puff*Math.PI),1,snow);
+      box(dir*(11+12*puff),-2*puff,2,2,ice);
+    }
+  }
+  g.translate(0,-Math.round(12*jump));
+  // Zweigarme mit roten Fäustlingen
+  for(const dir of [-1,1]){
+    const angle=-.35+.6*jump+1.25*hat+.55*toss+
+      (dir===1?wave*(.95+.5*Math.sin(action*6*Math.PI)):0);
+    const dx=dir*Math.cos(angle), dy=-Math.sin(angle);
+    for(let i=0;i<12;i++) box(dir*9+i*dx-1,-15+i*dy,2,2,wood);
+    const ax=Math.round(dir*9+12*dx), ay=Math.round(-15+12*dy);
+    disc(ax,ay,3,'#a31e3e');disc(ax-1,ay-1,2,'#ed3c47');
+    box(ax-dir*3-1,ay-2,2,3,'#ed3c47');
+  }
+  disc(0,-10,12,'#719acb');disc(-1,-11,11,ice);disc(-2,-12,10,snow);
+  box(0,-14,2,2,night);box(0,-8,2,2,night);
+  disc(0,-27,9,'#719acb');disc(-1,-28,8,snow);
+  box(-4,-30,2,2,night);box(3,-30,2,2,night);
+  box(1,-27,7,3,'#ef8032');box(7,-27,4,2,'#ffac48');
+  box(-4,-25,1,1,night);box(-2,-24,4,1,night);box(3,-25,1,1,night);
+  box(-10,-21,18,4,'#b62747');box(-9,-21,16,2,'#ed3c47');
+  for(let i=0;i<10;i++) box(-7-i*jump,-19+i*(1-jump*.7),4,2,'#ed3c47');
+
+  // Der Zylinder hebt ab, oder der Schneeball fliegt hin und zurück.
+  const brim=-35-Math.round(22*hat);
+  box(-11,brim,21,3,night);box(-7,brim-8,12,9,night);box(-7,brim-3,12,2,'#d33a43');
+  if(hat>.5){
+    for(let i=-1;i<=1;i++) star(i*7,brim+9+3*Math.abs(i),Math.round(2*hat),gold);
+  }
+  if(toss>0 && action<1){
+    const p=(action*2)%1;
+    const bx=Math.round((action<.5?1:-1)*(21-42*p));
+    const by=Math.round(-16-7*toss-38*4*p*(1-p));
+    disc(bx,by,4,'#719acb');disc(bx,by-1,3,snow);
   }
 }
 
@@ -314,6 +387,8 @@ function resize() {
   top=Math.floor((300-h)/2);
   right=left+w;
   bottom=top+h;
+  const edge=Math.max(left+32,Math.round(left*.65),-160);
+  snowStops=[edge,130,390-edge,260];
   seed=578;
   bulbs=[];
   g=backdrop.getContext('2d');
@@ -425,6 +500,7 @@ function frame(now) {
   }
   sleepers(t,alarm);
   if(state) santa(elapsed,t);
+  snowman(t);
   for(const [x,y,s] of flakes){
     const px=left+(x+Math.sin(t*.6+y)*6+canvas.width+t*3)%canvas.width;
     const py=top+(y+t*s)%canvas.height;
