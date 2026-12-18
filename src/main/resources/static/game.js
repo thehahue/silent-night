@@ -1,5 +1,6 @@
 import {icon} from './sprites.js';
 import {showState, route} from './scene.js';
+import {defaultServer, server, normalizeServer, loadGame, selectServer} from './server.js';
 
 const $ = id => document.getElementById(id);
 const rooms = ['Kamin', 'Katze', 'Kind', 'Hund', 'Oma', 'Baum'];
@@ -40,6 +41,9 @@ function controls(){
   $('auto').querySelector('span').textContent=running?'Pause':'Autopilot';
   icon($('auto').querySelector('canvas'),running?'pause':'play');
   $('reset').disabled=busy;
+  $('server').disabled=busy;
+  $('server').title='Spielserver wechseln · '+server;
+  $('server').classList.toggle('remote',server!==defaultServer);
 }
 function stop(){
   running=false;
@@ -82,18 +86,58 @@ async function request(path=''){
   busy=true;
   controls();
   try{
-    const response=await fetch('/api/spiel'+path,{method:path?'POST':'GET',cache:'no-store'});
-    if(!response.ok) throw new Error('HTTP '+response.status);
-    render(await response.json(),path);
+    render(await loadGame(path),path);
   }catch(e){
     stop();
-    $('message').textContent='Spielserver prüfen und mit R neu starten. ('+e.message+')';
+    $('message').textContent='Spielserver über die Weltkugel prüfen. '+connectionError(e);
   }finally{
     busy=false;
     controls();
     if(running) timer=setTimeout(()=>request('/auto'),1050);
   }
 }
+function connectionError(error) {
+  if(error.name==='TimeoutError') return 'Der Server antwortet nicht rechtzeitig.';
+  if(error instanceof TypeError) return 'Verbindung fehlgeschlagen. Prüfe die Adresse und ob der Spielserver läuft.';
+  if(error instanceof SyntaxError) return 'Unter dieser Adresse antwortet kein Spielserver.';
+  return error.message;
+}
+let attempt;
+$('server').onclick=()=>{
+  stop();
+  $('activeServer').textContent=server;
+  $('baseUrl').value=server;
+  $('connectionStatus').textContent='';
+  $('settings').showModal();
+  $('baseUrl').select();
+};
+$('settings').onclose=()=>attempt?.abort();
+$('defaultServer').onclick=()=>{
+  $('baseUrl').value=defaultServer;
+  $('connection').requestSubmit();
+};
+$('connection').onsubmit=async event=>{
+  event.preventDefault();
+  if(attempt) return;
+  attempt=new AbortController();
+  $('connect').disabled=$('defaultServer').disabled=$('baseUrl').disabled=true;
+  $('connectionStatus').textContent='Verbindung wird geprüft …';
+  try{
+    const base=normalizeServer($('baseUrl').value);
+    const signal=AbortSignal.any([attempt.signal,AbortSignal.timeout(8000)]);
+    const data=await loadGame('',base,signal);
+    if(!$('settings').open) return;
+    selectServer(base);
+    render(data,'');
+    controls();
+    $('settings').close();
+  }catch(e){
+    $('connectionStatus').textContent=connectionError(e);
+  }finally{
+    attempt=null;
+    $('connect').disabled=$('defaultServer').disabled=$('baseUrl').disabled=false;
+  }
+};
 $('auto').onclick=()=>{
   if(running) return stop();
   if(busy) return;
@@ -110,7 +154,7 @@ $('again').onclick=$('reset').onclick=()=>{
 };
 moves.forEach(b=>b.onclick=()=>request('/zug/'+b.dataset.move));
 document.addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||$('rules').open) return;
+  if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||document.querySelector('dialog[open]')) return;
   if(e.key.toLowerCase()==='r') $('reset').click();
   if(e.key==='Escape') stop();
   if(/^[1-5]$/.test(e.key)) moves[Number(e.key)-1].click();

@@ -49,6 +49,13 @@ kbd{font:800 13px Nunito,sans-serif;background:#06102c66;color:#deedff;border-ra
 h2{font-size:40px;color:var(--yellow);margin:0}
 dialog::backdrop{background:#060d24a8}
 dialog form:first-child{float:right;margin-left:12px}
+#server.remote,#activeServer{color:var(--yellow);overflow-wrap:anywhere}
+#baseUrl{width:100%;margin-top:5px;border:2px solid #7990b5;border-radius:6px;padding:10px;font:inherit;background:#09152c;color:inherit}
+#baseUrl:focus{outline:2px solid var(--yellow)}
+#serverHint{font-size:14px;color:#b4cbe6;margin-top:8px}
+#connectionStatus{color:#ffb39e}
+.serverActions{display:flex;gap:12px;justify-content:space-between}
+.serverActions button,#settings .primary{height:46px;margin:0;font-size:23px}
 dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px}
 dd{margin:0}
 dt,#route{color:var(--yellow)}
@@ -72,6 +79,10 @@ dt,#route{color:var(--yellow)}
   .controls button{font-size:21px;padding:0 3px;height:60px}.controls canvas{width:24px;height:24px}
   .location{font-size:22px}#next{font-size:13px}#message{min-height:38px;display:grid;place-items:center}
   dialog{font-size:14px;padding:18px}h2{font-size:30px}main{min-height:280px}
+}
+@media(max-width:380px){
+  .brand canvas{display:none}nav button{width:32px;height:34px}
+  .serverActions button,#settings .primary{padding:0 10px}
 }
 @media(max-height:700px) and (min-width:901px){
   main{min-height:340px}header{height:60px}.readout{min-height:48px}.controls button{height:50px}footer{padding-bottom:14px}

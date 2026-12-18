@@ -3,6 +3,12 @@
 Es ist 23:36 Uhr. Santa steckt im Kamin und hat noch genau ein Geschenk im Sack.
 Bis Mitternacht muss er zum Baum und wieder zurück. Leider trägt er Skischuhe.
 
+## Mit einem anderen Spielserver verbinden
+
+Öffne dein Spiel unter [localhost:8080](http://localhost:8080). Klicke oben rechts auf die Weltkugel, gib die Adresse des anderen Rechners ein und wähle **Verbinden**. Beispiele sind `http://192.168.1.23:8080` für einen PC im Klassenzimmer und `https://hahue.at` für ein dort installiertes Backend. Der Browser merkt sich die letzte erfolgreiche Auswahl. **Standard** führt zurück zum eigenen Server.
+
+Öffne das Spiel über localhost, damit dein Spring Boot die Spielzüge an andere Rechner weiterleiten kann. Der andere Rechner muss erreichbar sein und seine eigene Silent-Night-Anwendung ausführen. Auch die ursprüngliche Schüler-Version funktioniert. Jeder Spielserver führt für dich eine eigene Partie, unabhängig vom Spielstand im Browser des anderen Rechners.
+
 ## Dein Auftrag
 
 In `src/main/java/at/bbrz/silentnight/` findest du den **WeihnachtsService**. Dort stehen fast alle TODOs. Beginne mit Aufgabe 1. Nach jeder Änderung speicherst du, startest die Java-Anwendung neu und lädst die Seite neu. **R** beginnt eine neue Partie mit dem aktuell laufenden Code.

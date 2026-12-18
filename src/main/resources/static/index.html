@@ -18,6 +18,11 @@
       <div title="Kekse"><canvas data-icon="cookie"></canvas><span id="cookies">2</span></div>
     </div>
     <nav>
+      <button id="server" aria-label="Spielserver wechseln" title="Spielserver wechseln" aria-haspopup="dialog">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20M4 6.5Q12 10 20 6.5M4 17.5Q12 14 20 17.5"/>
+        </svg>
+      </button>
       <button id="audio" aria-label="Ton einschalten" title="Ton einschalten"><canvas data-icon="mute"></canvas></button>
       <button id="help" title="Spielanleitung" aria-label="Spielanleitung">?</button>
       <button id="reset" title="Neustart (R)" aria-label="Neustart"><canvas data-icon="restart"></canvas></button>
@@ -41,6 +46,22 @@
       <button id="auto"><canvas data-icon="play"></canvas><span>Autopilot</span></button>
     </div>
   </footer>
+  <dialog id="settings" aria-labelledby="serverTitle">
+    <form method="dialog"><button aria-label="Schließen">×</button></form>
+    <h2 id="serverTitle">Spielserver</h2>
+    <p>Aktiver Server<br><strong id="activeServer"></strong></p>
+    <form id="connection">
+      <label for="baseUrl">Backend-URL</label>
+      <input id="baseUrl" name="baseUrl" placeholder="https://hahue.at" inputmode="url"
+             spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="serverHint" autofocus>
+      <p id="serverHint">Zum Beispiel hahue.at oder http://192.168.1.23:8080. Dein Browser merkt sich die Auswahl.</p>
+      <p id="connectionStatus" role="status"></p>
+      <div class="serverActions">
+        <button type="button" id="defaultServer">Standard</button>
+        <button type="submit" class="primary" id="connect">Verbinden</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="rules">
     <form method="dialog"><button aria-label="Schließen">×</button></form>
     <h2>Bloß niemanden aufwecken!</h2>
